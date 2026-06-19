@@ -50,6 +50,20 @@ public class Main {
 
             Path file = Path.of("static" + requestPath);
 
+            if (!Files.exists(file)) {
+
+                byte[] data =
+                        "404 Not Found".getBytes(StandardCharsets.UTF_8);
+
+                exchange.sendResponseHeaders(404, data.length);
+
+                OutputStream out = exchange.getResponseBody();
+                out.write(data);
+                out.close();
+
+                return;
+            }
+
             byte[] data = Files.readAllBytes(file);
 
             exchange.getResponseHeaders().add(
