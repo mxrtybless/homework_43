@@ -1,14 +1,12 @@
-import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 import java.io.IOException;
 import java.io.OutputStream;
-import java.io.PrintWriter;
 import java.net.InetSocketAddress;
-import java.net.URI;
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class Main {
 
@@ -29,7 +27,7 @@ public class Main {
     }
 
     private static void handleRoot(HttpExchange exchange) {
-        sendTextResponse(exchange, "Root page");
+        handleStaticFile(exchange);
     }
 
     private static void handleApps(HttpExchange exchange) {
@@ -40,9 +38,39 @@ public class Main {
         sendTextResponse(exchange, "Profile page");
     }
 
-    private static void sendTextResponse(HttpExchange exchange, String text) {
+    private static void handleStaticFile(HttpExchange exchange) {
+
         try {
-            exchange.getResponseHeaders().add("Content-Type", "text/plain; charset=utf-8");
+
+            String requestPath = exchange.getRequestURI().getPath();
+
+            if (requestPath.equals("/")) {
+                requestPath = "/index.html";
+            }
+
+            Path file = Path.of("static" + requestPath);
+
+            byte[] data = Files.readAllBytes(file);
+
+            exchange.sendResponseHeaders(200, data.length);
+
+            OutputStream out = exchange.getResponseBody();
+            out.write(data);
+            out.close();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static void sendTextResponse(HttpExchange exchange, String text) {
+
+        try {
+
+            exchange.getResponseHeaders().add(
+                    "Content-Type",
+                    "text/plain; charset=utf-8"
+            );
 
             byte[] data = text.getBytes(StandardCharsets.UTF_8);
 
@@ -50,7 +78,6 @@ public class Main {
 
             OutputStream out = exchange.getResponseBody();
             out.write(data);
-            out.flush();
             out.close();
 
         } catch (IOException e) {
@@ -58,19 +85,10 @@ public class Main {
         }
     }
 
-    private static void writeHeaders(PrintWriter writer, String type, Headers headers) {
-        headers.forEach((k, v) -> writer.println(k + ":" + v));
-    }
-
-    private static PrintWriter getWriterFrom(HttpExchange exchange) {
-        OutputStream out = exchange.getResponseBody();
-        Charset charset = StandardCharsets.UTF_8;
-        return new PrintWriter(out, false, charset);
-    }
-
     private static HttpServer makeServer() throws IOException {
-        String host = "localhost";
-        InetSocketAddress address = new InetSocketAddress(host, 8990);
+
+        InetSocketAddress address =
+                new InetSocketAddress("localhost", 8990);
 
         System.out.printf(
                 "Запускаем сервер http://%s:%s%n",
@@ -78,8 +96,6 @@ public class Main {
                 address.getPort()
         );
 
-        HttpServer server = HttpServer.create(address, 50);
-
-        return server;
+        return HttpServer.create(address, 50);
     }
 }
