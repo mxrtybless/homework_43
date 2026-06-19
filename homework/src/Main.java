@@ -30,6 +30,7 @@ public class Main {
         handleStaticFile(exchange);
     }
 
+
     private static void handleApps(HttpExchange exchange) {
         sendTextResponse(exchange, "Apps page");
     }
@@ -48,7 +49,7 @@ public class Main {
                 requestPath = "/index.html";
             }
 
-            Path file = Path.of("static" + requestPath);
+            Path file = Path.of("homework/static" + requestPath);
 
             if (!Files.exists(file)) {
 
