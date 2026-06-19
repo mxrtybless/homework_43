@@ -82,6 +82,7 @@ public class Main {
         }
     }
 
+    // Определение типа файла по расширению
     private static String getContentType(String path) {
 
         if (path.endsWith(".html")) {
