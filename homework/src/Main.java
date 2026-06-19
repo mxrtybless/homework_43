@@ -52,6 +52,11 @@ public class Main {
 
             byte[] data = Files.readAllBytes(file);
 
+            exchange.getResponseHeaders().add(
+                    "Content-Type",
+                    getContentType(requestPath)
+            );
+
             exchange.sendResponseHeaders(200, data.length);
 
             OutputStream out = exchange.getResponseBody();
@@ -61,6 +66,19 @@ public class Main {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    private static String getContentType(String path) {
+
+        if (path.endsWith(".html")) {
+            return "text/html; charset=utf-8";
+        }
+
+        if (path.endsWith(".css")) {
+            return "text/css; charset=utf-8";
+        }
+
+        return "text/plain; charset=utf-8";
     }
 
     private static void sendTextResponse(HttpExchange exchange, String text) {
