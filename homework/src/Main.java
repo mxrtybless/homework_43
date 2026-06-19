@@ -78,7 +78,19 @@ public class Main {
             return "text/css; charset=utf-8";
         }
 
-        return "text/plain; charset=utf-8";
+        if (path.endsWith(".jpg")) {
+            return "image/jpeg";
+        }
+
+        if (path.endsWith(".jpeg")) {
+            return "image/jpeg";
+        }
+
+        if (path.endsWith(".png")) {
+            return "image/png";
+        }
+
+        return "application/octet-stream";
     }
 
     private static void sendTextResponse(HttpExchange exchange, String text) {
